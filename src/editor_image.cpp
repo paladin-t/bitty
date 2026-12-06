@@ -27,6 +27,9 @@
 ** Macros and constants
 */
 
+constexpr const int MIN_MAGNIFICATION = 1;
+constexpr const int MAX_MAGNIFICATION = 50;
+
 constexpr const int MAGNIFICATIONS[] = {
 	1, 4, 8, 16
 };
@@ -594,11 +597,13 @@ public:
 				const bool fineZooming = unpack<bool>(argc, argv, 0, false);
 
 				if (fineZooming) {
-					_tools.magnification = Math::clamp(MAGNIFICATIONS[_tools.magnification], MAGNIFICATIONS[0], MAGNIFICATIONS[BITTY_COUNTOF(MAGNIFICATIONS) - 1]);
+					const int idx = Math::clamp(_tools.magnification, 0, (int)BITTY_COUNTOF(MAGNIFICATIONS) - 1);
+					_tools.magnification = Math::clamp(MAGNIFICATIONS[idx], MIN_MAGNIFICATION, MAX_MAGNIFICATION);
 				} else {
+					const int mag = _tools.magnification;
 					int idx = 0;
 					for (int i = 0; i < (int)BITTY_COUNTOF(MAGNIFICATIONS); ++i) {
-						if (_tools.magnification >= MAGNIFICATIONS[i])
+						if (mag >= MAGNIFICATIONS[i])
 							idx = i;
 						else
 							break;
@@ -694,7 +699,7 @@ public:
 				const bool withCursor = _tools.painting != Editing::Tools::MOVE;
 
 				if (ws->settings()->editorFineZoomingEnabled) {
-					_tools.magnification = Math::clamp(_tools.magnification, MAGNIFICATIONS[0], MAGNIFICATIONS[BITTY_COUNTOF(MAGNIFICATIONS) - 1]);
+					_tools.magnification = Math::clamp(_tools.magnification, MIN_MAGNIFICATION, MAX_MAGNIFICATION);
 				} else {
 					_tools.magnification = Math::clamp(_tools.magnification, 0, (int)BITTY_COUNTOF(MAGNIFICATIONS) - 1);
 				}
@@ -845,7 +850,7 @@ public:
 				Editing::Tools::magnifiable(
 					rnd, ws,
 					&_tools.magnification,
-					MAGNIFICATIONS[0], MAGNIFICATIONS[BITTY_COUNTOF(MAGNIFICATIONS) - 1],
+					MIN_MAGNIFICATION, MAX_MAGNIFICATION,
 					spwidth, true,
 					nullptr
 				);
